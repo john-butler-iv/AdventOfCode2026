@@ -2,7 +2,7 @@ use crate::problem::{AutoTestable, Filename, OutputType, SolvableRequesite};
 
 pub struct Problem#;
 type CurrentProblem = Problem#;
-const INPUT_FILENAME =  "inputs/p#/input.txt"; 
+const INPUT_FILENAME: Filename =  "inputs/p#/input.txt"; 
 
 impl AutoTestable for CurrentProblem {
     fn build_main_tests() -> impl IntoIterator<Item = (Filename, OutputType)> {

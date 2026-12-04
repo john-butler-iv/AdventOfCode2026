@@ -4,7 +4,7 @@ use crate::problem::{AutoTestable, Filename, OutputType, SolvableRequesite};
 
 pub struct Problem1;
 type CurrentProblem = Problem1;
-const INPUT_FILENAME: &str = "inputs/p1/input.txt";
+const INPUT_FILENAME: Filename = "inputs/p1/input.txt";
 
 impl AutoTestable for CurrentProblem {
     fn main_tests() -> impl IntoIterator<Item = (Filename, OutputType)> {
