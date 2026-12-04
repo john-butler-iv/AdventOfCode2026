@@ -1,42 +1,50 @@
-use crate::problem::{AutoTestable, OutputType, SolvableRequesite};
+use crate::problem::{AutoTestable, Filename, OutputType, SolvableRequesite};
 
 pub struct Problem2;
+type CurrentProblem = Problem2;
+const INPUT_FILENAME: &str = "inputs/p2/input.txt";
 
-impl AutoTestable for Problem2 {
-    fn build_main_tests() -> Vec<(super::Filename, OutputType)> {
-        vec![("inputs/problem2test.txt", 16)]
+impl AutoTestable for CurrentProblem {
+    fn main_tests() -> impl IntoIterator<Item = (Filename, OutputType)> {
+        vec![
+            ("inputs/p2/test1.txt", 16),
+            ("inputs/p2/test2.txt", 11),
+            ("inputs/p2/test3.txt", 30),
+            ("inputs/p2/test4.txt", 35),
+        ]
     }
 
-    fn build_extra_tests() -> Vec<(super::Filename, OutputType)> {
-        vec![("inputs/problem2test.txt", 32)]
+    fn extra_tests() -> impl IntoIterator<Item = (Filename, OutputType)> {
+        vec![
+            ("inputs/p2/test5.txt", 32),
+            ("inputs/p2/test6.txt", 33),
+            ("inputs/p2/test7.txt", 55),
+            ("inputs/p2/test8.txt", 103),
+        ]
     }
 }
 
 #[derive(Copy, Clone, Eq, PartialEq, Debug)]
-#[repr(u32)]
+#[repr(u8)]
+#[allow(clippy::char_lit_as_u8)]
 enum WaypointType {
-    Red = 'r' as u32,
-    Orange = 'o' as u32,
-    Yellow = 'y' as u32,
-    Green = 'g' as u32,
-    Blue = 'b' as u32,
-    Violet = 'v' as u32,
+    Red = 'r' as u8,
+    Orange = 'o' as u8,
+    Yellow = 'y' as u8,
+    Green = 'g' as u8,
+    Blue = 'b' as u8,
+    Violet = 'v' as u8,
 }
 
 impl WaypointType {
     const TOTAL_WAYPOINTS: OutputType = 6;
-    #[allow(dead_code)]
-    pub fn char_value(&self) -> char {
-        unsafe { char::from_u32_unchecked(*self as u32) }
-    }
-    pub fn from_input_char(input_char: char) -> WaypointType {
-        match input_char.to_ascii_lowercase() {
-            'r' => Self::Red,
-            'o' => Self::Orange,
-            'y' => Self::Yellow,
-            'g' => Self::Green,
-            'b' => Self::Blue,
-            'v' => Self::Violet,
+    pub fn from_input_char(input_char: char) -> Self {
+        let input_char = input_char.to_ascii_lowercase();
+        match input_char {
+            // SAFETY: these are the defined backing values of each variant
+            'r' | 'o' | 'y' | 'g' | 'b' | 'v' => unsafe {
+                std::mem::transmute::<u8, Self>(input_char as u8)
+            },
             _ => panic!(),
         }
     }
@@ -51,7 +59,7 @@ impl WaypointType {
             Self::Violet => 5,
         }
     }
-    pub fn distance_to(&self, waypont_to: WaypointType) -> OutputType {
+    pub fn distance_to(&self, waypont_to: Self) -> OutputType {
         let curr_index = self.waypoint_index();
         let index_to = waypont_to.waypoint_index();
 
@@ -62,23 +70,12 @@ impl WaypointType {
             dist
         }
     }
-    #[allow(dead_code)]
-    pub fn next_waypoint_type(&self) -> WaypointType {
-        match self {
-            Self::Red => Self::Orange,
-            Self::Orange => Self::Yellow,
-            Self::Yellow => Self::Green,
-            Self::Green => Self::Blue,
-            Self::Blue => Self::Violet,
-            Self::Violet => Self::Red,
-        }
-    }
 }
 
-impl SolvableRequesite for Problem2 {
+impl SolvableRequesite for CurrentProblem {
     const TITLE: &str = "Fulminating Farmland";
-
-    const MAIN_INPUT_FILENAME: &str = "inputs/problem2.txt";
+    const MAIN_INPUT_FILENAME: &str = INPUT_FILENAME;
+    const EXTRA_INPUT_FILENAME: &str = Self::MAIN_INPUT_FILENAME;
 
     fn compute_main(input: Box<dyn Iterator<Item = String>>) -> i64 {
         let mut current_waypoint = WaypointType::Red;
@@ -96,8 +93,6 @@ impl SolvableRequesite for Problem2 {
     fn format_main(answer: i64) -> String {
         format!("The robot will travel {answer} distance")
     }
-
-    const EXTRA_INPUT_FILENAME: &str = "inputs/problem2.txt";
 
     fn compute_extra(input: Box<dyn Iterator<Item = String>>) -> Option<i64> {
         let mut totals = [0 as OutputType; WaypointType::TOTAL_WAYPOINTS as usize];

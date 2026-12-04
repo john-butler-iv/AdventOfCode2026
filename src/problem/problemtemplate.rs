@@ -1,23 +1,33 @@
-use crate::problem::{AutoTestable, OutputType, SolvableRequesite};
+use crate::problem::{AutoTestable, Filename, OutputType, SolvableRequesite};
 
 pub struct Problem#;
+type CurrentProblem = Problem#;
+const INPUT_FILENAME =  "inputs/p#/input.txt"; 
 
-impl AutoTestable for Problem# {
-    fn build_main_tests() -> Vec<(super::Filename, OutputType)> {
-        vec![("inputs/problem#test1.txt", todo!())]
+impl AutoTestable for CurrentProblem {
+    fn build_main_tests() -> impl IntoIterator<Item = (Filename, OutputType)> {
+        vec![
+            ("inputs/p#/test.txt", todo!()),
+            ("inputs/p#/test.txt", todo!()),
+        ]
     }
 
-    fn build_extra_tests() -> Vec<(super::Filename, OutputType)> {
-        vec![("inputs/problem#test2.txt", todo!())]
+    fn build_extra_tests() -> impl IntoIterator<Item = (Filename, OutputType)> {
+        vec![
+            ("inputs/p#/test.txt", todo!()),
+            ("inputs/p#/test.txt", todo!()),
+        ]
     }
 }
 
-impl SolvableRequesite for Problem# {
+impl SolvableRequesite for CurrentProblem {
     const TITLE: &str = todo!();
 
-    const MAIN_INPUT_FILENAME: &str = "inputs/problem#.txt";
+    const MAIN_INPUT_FILENAME: &str = INPUT_FILENAME;
+    const EXTRA_INPUT_FILENAME: &str = Self::MAIN_INPUT_FILENAME;
 
     fn compute_main(input: Box<dyn Iterator<Item = String>>) -> OutputType {
+        drop(input); // this is to avoid the "unused variable" compiler warning
         todo!()
     }
 
@@ -25,10 +35,8 @@ impl SolvableRequesite for Problem# {
         format!("{answer}")
     }
 
-    const EXTRA_INPUT_FILENAME: &str = Self::MAIN_INPUT_FILENAME;
-
     fn compute_extra(input: Box<dyn Iterator<Item = String>>) -> Option<OutputType> {
-        drop(input);
+        drop(input); // this is to avoid the "unused variable" compiler warning
         None
     }
 

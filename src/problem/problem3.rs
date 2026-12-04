@@ -1,30 +1,43 @@
-use crate::problem::{AutoTestable, OutputType, SolvableRequesite};
+use crate::problem::{AutoTestable, Filename, OutputType, SolvableRequesite};
 
 pub struct Problem3;
+type CurrentProblem = Problem3;
+const INPUT_FILENAME: &str = "inputs/p3/input.txt";
 
-impl AutoTestable for Problem3 {
-    fn build_main_tests() -> Vec<(super::Filename, OutputType)> {
-        vec![("inputs/problem3test.txt", 5)]
+impl AutoTestable for CurrentProblem {
+    fn main_tests() -> impl IntoIterator<Item = (Filename, OutputType)> {
+        vec![
+            ("inputs/p3/test1.txt", 1),
+            ("inputs/p3/test2.txt", 1),
+            ("inputs/p3/test3.txt", 1),
+            ("inputs/p3/test4.txt", 1),
+            ("inputs/p3/test5.txt", 2),
+            ("inputs/p3/test6.txt", 2),
+            ("inputs/p3/test7.txt", 2),
+            ("inputs/p3/test8.txt", 2),
+            ("inputs/p3/test9.txt", 5),
+            ("inputs/p3/test10.txt", 30),
+        ]
     }
 
-    fn build_extra_tests() -> Vec<(super::Filename, OutputType)> {
+    fn extra_tests() -> impl IntoIterator<Item = (Filename, OutputType)> {
         vec![
-            ("inputs/problem3test1.txt", 1),
-            ("inputs/problem3test2.txt", 1),
-            ("inputs/problem3test3.txt", 1),
-            ("inputs/problem3test4.txt", 1),
-            ("inputs/problem3test5.txt", 6),
-            ("inputs/problem3test6.txt", 6),
-            ("inputs/problem3test7.txt", 5),
-            ("inputs/problem3test8.txt", 196),
+            ("inputs/p3/test11.txt", 1),
+            ("inputs/p3/test12.txt", 1),
+            ("inputs/p3/test13.txt", 1),
+            ("inputs/p3/test14.txt", 1),
+            ("inputs/p3/test15.txt", 6),
+            ("inputs/p3/test16.txt", 6),
+            ("inputs/p3/test17.txt", 5),
+            ("inputs/p3/test18.txt", 196),
         ]
     }
 }
 
-impl SolvableRequesite for Problem3 {
+impl SolvableRequesite for CurrentProblem {
     const TITLE: &str = "Foggy Forrest";
-
-    const MAIN_INPUT_FILENAME: &str = "inputs/problem3.txt";
+    const MAIN_INPUT_FILENAME: &str = INPUT_FILENAME;
+    const EXTRA_INPUT_FILENAME: &str = Self::MAIN_INPUT_FILENAME;
 
     fn compute_main(input: Box<dyn Iterator<Item = String>>) -> OutputType {
         let tree_plot: Vec<Vec<bool>> = input
@@ -54,8 +67,6 @@ impl SolvableRequesite for Problem3 {
     fn format_main(answer: OutputType) -> String {
         format!("There are {answer} squares in the forest")
     }
-
-    const EXTRA_INPUT_FILENAME: &str = "inputs/problem3.txt";
 
     fn compute_extra(input: Box<dyn Iterator<Item = String>>) -> Option<OutputType> {
         let tree_plot: Vec<Vec<bool>> = input

@@ -1,23 +1,25 @@
 use std::collections::HashMap;
 
-use crate::problem::{AutoTestable, OutputType, SolvableRequesite};
+use crate::problem::{AutoTestable, Filename, OutputType, SolvableRequesite};
 
 pub struct Problem1;
+type CurrentProblem = Problem1;
+const INPUT_FILENAME: &str = "inputs/p1/input.txt";
 
-impl AutoTestable for Problem1 {
-    fn build_main_tests() -> Vec<(super::Filename, OutputType)> {
-        vec![("inputs/problem1test.txt", 186276)]
+impl AutoTestable for CurrentProblem {
+    fn main_tests() -> impl IntoIterator<Item = (Filename, OutputType)> {
+        vec![("inputs/p1/test.txt", 186276)]
     }
 
-    fn build_extra_tests() -> Vec<(super::Filename, OutputType)> {
-        vec![("inputs/problem1test.txt", 193050)]
+    fn extra_tests() -> impl IntoIterator<Item = (Filename, OutputType)> {
+        vec![("inputs/p1/test.txt", 193050)]
     }
 }
 
-impl SolvableRequesite for Problem1 {
+impl SolvableRequesite for CurrentProblem {
     const TITLE: &str = "Dusty Shed";
-
-    const MAIN_INPUT_FILENAME: &str = "inputs/problem1.txt";
+    const MAIN_INPUT_FILENAME: &str = INPUT_FILENAME;
+    const EXTRA_INPUT_FILENAME: &str = Self::MAIN_INPUT_FILENAME;
 
     fn compute_main(input: Box<dyn Iterator<Item = String>>) -> OutputType {
         let mut best_ids: [(Option<OutputType>, Option<usize>); 3] =
@@ -75,8 +77,6 @@ impl SolvableRequesite for Problem1 {
     fn format_main(answer: OutputType) -> String {
         format!("The product of the top three counts is {answer} .")
     }
-
-    const EXTRA_INPUT_FILENAME: &str = "inputs/problem1.txt";
 
     fn compute_extra(input: Box<dyn Iterator<Item = String>>) -> Option<OutputType> {
         let mut manifest_count: HashMap<OutputType, usize> = HashMap::new();

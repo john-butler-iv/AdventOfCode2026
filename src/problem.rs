@@ -1,7 +1,6 @@
 pub mod problem1;
 pub mod problem2;
 pub mod problem3;
-pub mod problem4;
 
 use std::fs::File;
 use std::io::{BufRead, BufReader};
@@ -11,7 +10,6 @@ pub fn get_all_problems() -> Vec<Box<dyn Testable>> {
         Box::new(problem1::Problem1),
         Box::new(problem2::Problem2),
         Box::new(problem3::Problem3),
-        Box::new(problem4::Problem4),
     ]
 }
 
@@ -25,9 +23,14 @@ pub trait Solvable {
     fn format_extra(&self, answer: OutputType) -> String;
 }
 
+pub struct FailedTestOutput {
+    pub failed_index: usize,
+    pub experimental_output: OutputType,
+    pub expected_answer: OutputType,
+}
 pub trait Testable: Solvable {
-    fn test_main(&self) -> Result<(), Vec<(usize, OutputType, OutputType)>>;
-    fn test_extra(&self) -> Option<Result<(), Vec<(usize, OutputType, OutputType)>>>;
+    fn test_main(&self) -> Result<(), Vec<FailedTestOutput>>;
+    fn test_extra(&self) -> Option<Result<(), Vec<FailedTestOutput>>>;
 }
 
 trait SolvableRequesite {
@@ -51,47 +54,52 @@ fn stream_file(filename: &str) -> Box<impl Iterator<Item = String>> {
 
 type Filename = &'static str;
 trait AutoTestable: SolvableRequesite {
-    fn build_main_tests() -> Vec<(Filename, OutputType)>;
-    fn test_main() -> Result<(), Vec<(usize, OutputType, OutputType)>> {
+    fn main_tests() -> impl IntoIterator<Item = (Filename, OutputType)>;
+    fn test_main() -> Result<(), Vec<FailedTestOutput>> {
         let mut test_failures = Vec::new();
-        for (test_index, &(filename, expected_answer)) in
-            Self::build_main_tests().iter().enumerate()
+        for (test_index, (filename, expected_answer)) in Self::main_tests().into_iter().enumerate()
         {
-            let experimental_answer = Self::compute_main(stream_file(filename));
-            if experimental_answer != expected_answer {
-                test_failures.push((test_index, experimental_answer, expected_answer));
+            let experimental_output = Self::compute_main(stream_file(filename));
+            if experimental_output != expected_answer {
+                test_failures.push(FailedTestOutput {
+                    failed_index: test_index,
+                    experimental_output,
+                    expected_answer,
+                });
             }
         }
-        if test_failures.len() > 0 {
-            Err(test_failures)
-        } else {
+
+        if test_failures.is_empty() {
             Ok(())
+        } else {
+            Err(test_failures)
         }
     }
 
-    fn build_extra_tests() -> Vec<(Filename, OutputType)>;
-    fn test_extra() -> Option<Result<(), Vec<(usize, OutputType, OutputType)>>> {
+    fn extra_tests() -> impl IntoIterator<Item = (Filename, OutputType)>;
+    fn test_extra() -> Option<Result<(), Vec<FailedTestOutput>>> {
         let mut failed_tests = Vec::new();
-        for (test_index, &(filename, expected_answer)) in
-            Self::build_extra_tests().iter().enumerate()
+        for (test_index, (filename, expected_answer)) in Self::extra_tests().into_iter().enumerate()
         {
-            match Self::compute_extra(stream_file(filename)) {
-                None => return None,
-                Some(experimental_answer) => {
-                    if experimental_answer != expected_answer {
-                        failed_tests.push((test_index, experimental_answer, expected_answer));
-                    }
-                }
+            let experimental_output = Self::compute_extra(stream_file(filename))?;
+            if experimental_output != expected_answer {
+                failed_tests.push(FailedTestOutput {
+                    failed_index: test_index,
+                    experimental_output,
+                    expected_answer,
+                });
             }
         }
-        if failed_tests.len() > 0 {
-            Some(Err(failed_tests))
-        } else {
+
+        if failed_tests.is_empty() {
             Some(Ok(()))
+        } else {
+            Some(Err(failed_tests))
         }
     }
 }
 
+// We need these methods that run off of an instance so that we can actually construct a v-table with `dyn` references
 impl<Problem: SolvableRequesite> Solvable for Problem {
     fn title(&self) -> &'static str {
         Self::TITLE
@@ -114,12 +122,13 @@ impl<Problem: SolvableRequesite> Solvable for Problem {
     }
 }
 
+// We need these methods that run off of an instance so that we can actually construct a v-table with `dyn` references
 impl<Problem: AutoTestable> Testable for Problem {
-    fn test_main(&self) -> Result<(), Vec<(usize, OutputType, OutputType)>> {
+    fn test_main(&self) -> Result<(), Vec<FailedTestOutput>> {
         Self::test_main()
     }
 
-    fn test_extra(&self) -> Option<Result<(), Vec<(usize, OutputType, OutputType)>>> {
+    fn test_extra(&self) -> Option<Result<(), Vec<FailedTestOutput>>> {
         Self::test_extra()
     }
 }
