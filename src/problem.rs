@@ -23,6 +23,7 @@ pub trait Solvable {
     fn format_extra(&self, answer: OutputType) -> String;
 }
 
+#[derive(Debug, Copy, Clone)]
 pub struct FailedTestOutput {
     pub failed_index: usize,
     pub experimental_output: OutputType,

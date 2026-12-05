@@ -23,7 +23,7 @@ fn main() {
     // if there was a failure in the last problem or if the extra solution hasn't been implemented, I probably want to do that over running a specific solution. Don't polute std::out
     if last_problem.test_main().is_err() || last_problem.test_extra().is_none_or(|res| res.is_err())
     {
-        return;
+        //return;
     }
 
     prompt_other_problems(&problem_list);
@@ -33,12 +33,18 @@ fn validate_solutions<'a>(
     problems: impl IntoIterator<Item = &'a dyn problem::Testable>,
 ) -> Result<(), ()> {
     let mut all_tests_pass = true;
-    for problem in problems.into_iter() {
-        let main_passed = problem.test_main();
-        let extra_passed = problem.test_extra();
+    for (problem_index, problem) in problems.into_iter().enumerate() {
+        let main_passed = test_single_main(problem, true);
+        let extra_passed = test_single_extra(problem, true);
+
+        if main_passed.is_err() || extra_passed.is_err() {
+            describe_problem(problem_index + 1, problem);
+            _ = test_single_main(problem, false);
+            _ = test_single_extra(problem, false);
+        }
 
         // want to print all failures, not just the first one
-        all_tests_pass &= main_passed.is_ok() && extra_passed.is_none_or(|result| result.is_ok());
+        all_tests_pass &= main_passed.is_ok() && extra_passed.is_ok();
     }
     all_tests_pass.ok_or(())
 }
@@ -50,12 +56,12 @@ fn describe_problem(problem_number: usize, problem: &dyn problem::Solvable) {
 fn run_single_problem(problem_number: usize, problem: &dyn problem::Testable) {
     describe_problem(problem_number, problem);
 
-    if !test_single_main(problem).is_ok() {
+    if !test_single_main(problem, false).is_ok() {
         return;
     }
     run_single_main(problem);
 
-    if !test_single_extra(problem).is_ok() {
+    if !test_single_extra(problem, false).is_ok() {
         return;
     }
     run_single_extra(problem);
@@ -75,39 +81,43 @@ fn run_single_extra(problem: &dyn problem::Solvable) {
     }
 }
 
-fn test_single_main(problem: &dyn problem::Testable) -> Result<(), ()> {
+fn test_single_main(problem: &dyn problem::Testable, suppress_print: bool) -> Result<(), ()> {
     if let Err(failures) = problem.test_main() {
-        println!(
-            "{} of the main solution's test did not pass.",
-            failures.len()
-        );
-        for failure in failures {
+        if !suppress_print {
             println!(
-                "\tFor test {}, got {} instead of {}",
-                failure.failed_index, failure.experimental_output, failure.expected_answer
-            );
-        }
-        println!();
-        Err(())
-    } else {
-        Ok(())
-    }
-}
-fn test_single_extra(problem: &dyn problem::Testable) -> Result<(), ()> {
-    match problem.test_extra() {
-        None => Ok(()),
-        Some(Err(failures)) => {
-            println!(
-                "{} of the extra solution's test did not pass.",
+                "{} of the main solution's test did not pass.",
                 failures.len()
             );
             for failure in failures {
                 println!(
                     "\tFor test {}, got {} instead of {}",
-                    failure.failed_index, failure.experimental_output, failure.expected_answer,
+                    failure.failed_index, failure.experimental_output, failure.expected_answer
                 );
             }
             println!();
+        }
+        Err(())
+    } else {
+        Ok(())
+    }
+}
+fn test_single_extra(problem: &dyn problem::Testable, suppress_print: bool) -> Result<(), ()> {
+    match problem.test_extra() {
+        None => Ok(()),
+        Some(Err(failures)) => {
+            if !suppress_print {
+                println!(
+                    "{} of the extra solution's test did not pass.",
+                    failures.len()
+                );
+                for failure in failures {
+                    println!(
+                        "\tFor test {}, got {} instead of {}",
+                        failure.failed_index, failure.experimental_output, failure.expected_answer,
+                    );
+                }
+                println!();
+            }
             Err(())
         }
         _ => Ok(()),
