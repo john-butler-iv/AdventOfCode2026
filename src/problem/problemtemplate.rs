@@ -5,14 +5,14 @@ type CurrentProblem = Problem#;
 const INPUT_FILENAME: Filename =  "inputs/p#/input.txt"; 
 
 impl AutoTestable for CurrentProblem {
-    fn build_main_tests() -> impl IntoIterator<Item = (Filename, OutputType)> {
+    fn main_tests() -> impl IntoIterator<Item = (Filename, OutputType)> {
         vec![
             ("inputs/p#/test.txt", todo!()),
             ("inputs/p#/test.txt", todo!()),
         ]
     }
 
-    fn build_extra_tests() -> impl IntoIterator<Item = (Filename, OutputType)> {
+    fn extra_tests() -> impl IntoIterator<Item = (Filename, OutputType)> {
         vec![
             ("inputs/p#/test.txt", todo!()),
             ("inputs/p#/test.txt", todo!()),
