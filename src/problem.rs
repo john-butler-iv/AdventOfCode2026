@@ -1,6 +1,7 @@
 pub mod problem1;
 pub mod problem2;
 pub mod problem3;
+pub mod problem4;
 
 use std::fs::File;
 use std::io::{BufRead, BufReader};
@@ -10,6 +11,7 @@ pub fn get_all_problems() -> Vec<Box<dyn Testable>> {
         Box::new(problem1::Problem1),
         Box::new(problem2::Problem2),
         Box::new(problem3::Problem3),
+        Box::new(problem4::Problem4),
     ]
 }
 
