@@ -81,6 +81,11 @@ trait AutoTestable: SolvableRequesite {
 
     fn extra_tests() -> impl IntoIterator<Item = (Filename, OutputType)>;
     fn test_extra() -> Option<Result<(), Vec<FailedTestOutput>>> {
+        #[allow(clippy::question_mark)] // I think this spelling is more clear for my intent
+        if Self::compute_extra(stream_file(Self::EXTRA_INPUT_FILENAME)).is_none() {
+            return None;
+        }
+
         let mut failed_tests = Vec::new();
         for (test_index, (filename, expected_answer)) in Self::extra_tests().into_iter().enumerate()
         {
