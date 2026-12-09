@@ -33,7 +33,7 @@ impl SolvableRequesite for CurrentProblem {
             &mut known_locations,
             &mut remaining_directions,
         );
-        location.0 * 10000000 + location.1
+        location.unwrap().0 * 10000000 + location.unwrap().1
     }
 
     fn format_main(answer: OutputType) -> String {
@@ -51,7 +51,7 @@ impl SolvableRequesite for CurrentProblem {
             WaypointId("X".into()),
             &mut known_locations,
             &mut remaining_directions,
-        );
+        )?;
         Some(location.0 * 10000000 + location.1)
     }
 
@@ -92,8 +92,8 @@ fn build_directions(
                 relative_command.split_once(" from ")
             {
                 if let Some((relative_x, relative_y)) = relative_coords.split_once(',') {
-                    let relative_x: i64 = relative_x.parse().expect("valid input given");
-                    let relative_y: i64 = relative_y.parse().expect("valid input given");
+                    let relative_x: OutputType = relative_x.parse().expect("valid input given");
+                    let relative_y: OutputType = relative_y.parse().expect("valid input given");
                     remaining_directions.push((
                         WaypointId(waypoint_id.into()),
                         Direction::Relative(
@@ -312,7 +312,7 @@ fn solve_for_id(
     target_id: WaypointId,
     known_locations: &mut HashMap<WaypointId, Location>,
     remaining_directions: &mut Vec<(WaypointId, Direction)>,
-) -> Location {
+) -> Option<Location> {
     while !known_locations.contains_key(&target_id) {
         let mut directions_to_remove: Vec<usize> = Vec::new();
         let mut directions_to_update: Vec<(usize, Direction)> = Vec::new();
@@ -334,7 +334,7 @@ fn solve_for_id(
         }
 
         if directions_to_remove.is_empty() && directions_to_update.is_empty() {
-            panic!("no solution found");
+            return None;
         }
 
         for (index, direction) in directions_to_update.into_iter() {
@@ -347,7 +347,7 @@ fn solve_for_id(
         }
     }
 
-    *known_locations.get(&target_id).unwrap()
+    known_locations.get(&target_id).copied()
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -395,7 +395,7 @@ impl Direction {
                                     (other_index, apply_for_index)
                                 };
 
-                                let downscale_factor = (higher_index - lower_index) as i64;
+                                let downscale_factor = (higher_index - lower_index) as OutputType;
                                 assert!(offset.0 % downscale_factor == 0);
                                 assert!(offset.1 % downscale_factor == 0);
                                 let spacing = offset.down_scale(downscale_factor);
@@ -441,21 +441,21 @@ impl Direction {
                 {
                     let delta_x = location2.0 - location1.0;
                     let delta_y = location2.1 - location1.1;
-                    let spacing = (spacing2 - spacing1) as i64;
+                    let spacing = (spacing2 - spacing1) as OutputType;
                     assert!(delta_x % spacing == 0);
                     assert!(delta_y % spacing == 0);
 
                     let delta_x = delta_x / spacing;
                     let delta_y = delta_y / spacing;
 
-                    let scalar = apply_for_index as i64 - spacing1 as i64;
+                    let scalar = apply_for_index as OutputType - spacing1 as OutputType;
 
                     Some(location1.offset(&Offset(delta_x * scalar, delta_y * scalar)))
                 } else if let Some((known_index, known_location)) = known_point1
                     && let Some(point_offset) = point_offset
                 {
-                    let apply_to_offset =
-                        point_offset.scale(apply_for_index as i64 - known_index as i64);
+                    let apply_to_offset = point_offset
+                        .scale(apply_for_index as OutputType - known_index as OutputType);
                     Some(known_location.offset(&apply_to_offset))
                 } else {
                     None
@@ -468,7 +468,7 @@ impl Direction {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 struct WaypointId(String);
 #[derive(Debug, Copy, Clone)]
-struct Location(i64, i64);
+struct Location(OutputType, OutputType);
 impl Location {
     pub fn from_input(input: &str) -> Self {
         if let Some((x, y)) = input.split_once(',') {
@@ -488,14 +488,14 @@ impl Location {
     }
 }
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
-struct Offset(i64, i64);
+struct Offset(OutputType, OutputType);
 impl Offset {
-    pub fn scale(mut self, factor: i64) -> Self {
+    pub fn scale(mut self, factor: OutputType) -> Self {
         self.0 *= factor;
         self.1 *= factor;
         self
     }
-    pub fn down_scale(mut self, factor: i64) -> Self {
+    pub fn down_scale(mut self, factor: OutputType) -> Self {
         self.0 /= factor;
         self.1 /= factor;
         self

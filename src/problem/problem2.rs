@@ -77,7 +77,7 @@ impl SolvableRequesite for CurrentProblem {
     const MAIN_INPUT_FILENAME: &str = INPUT_FILENAME;
     const EXTRA_INPUT_FILENAME: &str = Self::MAIN_INPUT_FILENAME;
 
-    fn compute_main(input: Box<dyn Iterator<Item = String>>) -> i64 {
+    fn compute_main(input: Box<dyn Iterator<Item = String>>) -> OutputType {
         let mut current_waypoint = WaypointType::Red;
         let mut distance_traveled = 0;
 
@@ -90,11 +90,11 @@ impl SolvableRequesite for CurrentProblem {
         distance_traveled
     }
 
-    fn format_main(answer: i64) -> String {
+    fn format_main(answer: OutputType) -> String {
         format!("The robot will travel {answer} distance")
     }
 
-    fn compute_extra(input: Box<dyn Iterator<Item = String>>) -> Option<i64> {
+    fn compute_extra(input: Box<dyn Iterator<Item = String>>) -> Option<OutputType> {
         let mut totals = [0 as OutputType; WaypointType::TOTAL_WAYPOINTS as usize];
         for line in input {
             for next_waypoint in line.chars().map(WaypointType::from_input_char) {

@@ -5,6 +5,7 @@ pub mod problem4;
 pub mod problem5;
 pub mod problem6;
 pub mod problem7;
+pub mod problem8;
 
 use std::fs::File;
 use std::io::{BufRead, BufReader};
@@ -18,10 +19,11 @@ pub fn get_all_problems() -> Vec<Box<dyn Testable>> {
         Box::new(problem5::Problem5),
         Box::new(problem6::Problem6),
         Box::new(problem7::Problem7),
+        Box::new(problem8::Problem8),
     ]
 }
 
-pub type OutputType = i64;
+pub type OutputType = i128;
 
 pub trait Solvable {
     fn title(&self) -> &'static str;
